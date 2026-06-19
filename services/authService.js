@@ -46,4 +46,11 @@ export const authService = {
     const { passwordHash, ...safe } = user;
     return safe;
   },
+
+  async getUserByEmail(email) {
+    const user = await db.findUserByEmail(email);
+    if (!user) return null;
+    const { passwordHash, ...safe } = user;
+    return safe;
+  },
 };

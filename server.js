@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { existsSync } from 'fs';
 import cors from 'cors';
+import passport from 'passport';
 import { setupSocketHandlers } from './socket/handler.js';
 import { authRouter } from './middleware/auth.js';
 
@@ -23,6 +24,7 @@ const io = new Server(httpServer, {
 
 app.use(cors());
 app.use(express.json());
+app.use(passport.initialize());
 
 app.use('/api/auth', authRouter);
 

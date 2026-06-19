@@ -1,11 +1,56 @@
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
+import passport from 'passport';
+import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { authService } from '../services/authService.js';
 
 export const authRouter = Router();
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+const CLIENT_URL = process.env.CLIENT_URL || '';
 
+function signToken(user) {
+  return jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
+}
+
+// ─── Google OAuth ───
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  passport.use(new GoogleStrategy({
+    clientID: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    callbackURL: '/api/auth/google/callback',
+  }, async (_accessToken, _refreshToken, profile, done) => {
+    try {
+      let user = await authService.getUserByEmail(profile.emails?.[0]?.value);
+      if (!user) {
+        user = await authService.register(
+          profile.emails[0].value,
+          `google_${profile.id}`,
+          profile.displayName
+        );
+      }
+      done(null, user);
+    } catch (err) {
+      done(err, null);
+    }
+  }));
+
+  authRouter.get('/google', passport.authenticate('google', {
+    scope: ['profile', 'email'],
+    session: false,
+  }));
+
+  authRouter.get('/google/callback',
+    passport.authenticate('google', { session: false, failureRedirect: `${CLIENT_URL}/login` }),
+    (req, res) => {
+      const token = signToken(req.user);
+      const userJson = encodeURIComponent(JSON.stringify(req.user));
+      res.redirect(`${CLIENT_URL}/login?token=${token}&user=${userJson}`);
+    }
+  );
+}
+
+// ─── Email/Password Auth ───
 authRouter.post('/register', async (req, res) => {
   try {
     const { email, password, displayName } = req.body;
@@ -13,7 +58,7 @@ authRouter.post('/register', async (req, res) => {
       return res.status(400).json({ error: 'Email, Passwort und Display-Name sind erforderlich' });
     }
     const user = await authService.register(email, password, displayName);
-    const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
+    const token = signToken(user);
     res.status(201).json({ user, token });
   } catch (err) {
     if (err.message === 'EMAIL_EXISTS') return res.status(409).json({ error: 'Email bereits vergeben' });
@@ -28,7 +73,7 @@ authRouter.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Email und Passwort sind erforderlich' });
     }
     const user = await authService.login(email, password);
-    const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
+    const token = signToken(user);
     res.json({ user, token });
   } catch (err) {
     if (err.message === 'INVALID_CREDENTIALS') return res.status(401).json({ error: 'Ungültige Anmeldedaten' });
