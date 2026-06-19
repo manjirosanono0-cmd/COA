@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+  body {
+    @apply bg-surface-950 text-surface-200;
+    min-height: 100vh;
+  }
+
+  input, textarea, select {
+    @apply bg-surface-800 border border-surface-600 rounded px-3 py-2
+           text-surface-100 placeholder-surface-400
+           focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan/30
+           transition-colors;
+  }
+
+  button {
+    @apply transition-all duration-150;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/40
+           hover:bg-neon-cyan/20 hover:border-neon-cyan
+           active:scale-[0.98]
+           px-4 py-2 rounded font-semibold tracking-wide;
+  }
+
+  .btn-danger {
+    @apply bg-neon-crimson/10 text-neon-crimson border border-neon-crimson/40
+           hover:bg-neon-crimson/20 hover:border-neon-crimson
+           active:scale-[0.98]
+           px-4 py-2 rounded font-semibold tracking-wide;
+  }
+
+  .btn-ghost {
+    @apply text-surface-300 border border-surface-600
+           hover:bg-surface-800 hover:border-surface-400
+           active:scale-[0.98]
+           px-4 py-2 rounded font-semibold tracking-wide;
+  }
+
+  .card {
+    @apply bg-surface-850 border border-surface-700 rounded-xl shadow-lg;
+  }
+
+  .input-neon {
+    @apply bg-surface-800 border border-surface-600 rounded px-3 py-2
+           text-surface-100 placeholder-surface-400
+           focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan/30
+           transition-colors;
+  }
+}
