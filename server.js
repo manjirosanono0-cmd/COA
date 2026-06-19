@@ -32,7 +32,7 @@ app.get('/api/health', (_req, res) => {
 
 setupSocketHandlers(io);
 
-const clientDist = join(__dirname, '..', 'client', 'dist');
+const clientDist = join(__dirname, 'client', 'dist');
 if (existsSync(clientDist)) {
   app.use(express.static(clientDist));
   app.get('*', (_req, res) => {
